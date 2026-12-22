@@ -1740,5 +1740,66 @@
     }
   }
 
-  function drawMinimap() {
-    const
+ function drawMinimap() {
+    const mw = 68;
+    const mh = 51;
+    const mx = VIEW_W - mw - 8;
+    const my = VIEW_H - mh - 76;
+
+    ctx.fillStyle = 'rgba(10, 14, 22, 0.82)';
+    ctx.fillRect(mx, my, mw, mh);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(mx, my, mw, mh);
+
+    // Arena do chefe no minimapa
+    ctx.fillStyle = '#a855f7';
+    ctx.fillRect(
+      mx + Math.round((640 / WORLD_W) * mw),
+      my + Math.round((120 / WORLD_H) * mh),
+      Math.max(2, Math.round((320 / WORLD_W) * mw)),
+      Math.max(2, Math.round((240 / WORLD_H) * mh))
+    );
+
+    // Inimigos
+    ctx.fillStyle = '#ef4444';
+    for (const e of enemies) {
+      const ex = mx + Math.round((e.x / WORLD_W) * mw);
+      const ey = my + Math.round((e.y / WORLD_H) * mh);
+      ctx.fillRect(ex, ey, 2, 2);
+    }
+
+    // Chefe
+    if (boss && boss.alive) {
+      ctx.fillStyle = '#f72585';
+      ctx.fillRect(
+        mx + Math.round((boss.x / WORLD_W) * mw) - 1,
+        my + Math.round((boss.y / WORLD_H) * mh) - 1,
+        3,
+        3
+      );
+    }
+
+    // Jogador
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(
+      mx + Math.round((player.x / WORLD_W) * mw) - 1,
+      my + Math.round((player.y / WORLD_H) * mh) - 1,
+      3,
+      3
+    );
+  }
+
+  // --- Loop Principal ---
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  resetWorld();
+  requestAnimationFrame(loop);
+})();

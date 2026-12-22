@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lenda do Cristal — RPG 2D Pixel Art</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="stage-wrap">
+      <canvas id="game" width="480" height="270"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="stat-panel">
+          <div class="stat-row">
+            <span class="stat-label hp-label">HP</span>
+            <div class="bar-frame">
+              <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%;"></div>
+            </div>
+            <span id="hp-text" class="stat-val">100/100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label mp-label">MP</span>
+            <div class="bar-frame">
+              <div id="mp-bar" class="bar-fill mp-fill" style="width: 100%;"></div>
+            </div>
+            <span id="mp-text" class="stat-val">60/60</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label xp-label">XP</span>
+            <div class="bar-frame xp-frame">
+              <div id="xp-bar" class="bar-fill xp-fill" style="width: 0%;"></div>
+            </div>
+            <span id="lvl-text" class="stat-val lvl-badge">NV.1</span>
+          </div>
+        </div>
+
+        <div id="boss-hud" class="hidden">
+          <div class="boss-title">GOLEM DE CRISTAL</div>
+          <div class="boss-bar-frame">
+            <div id="boss-hp-bar" class="boss-hp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="right-cluster">
+          <div class="bag-panel">
+            <div class="bag-item">🪙 <span id="gold-text">0</span></div>
+            <div class="bag-item">🧪 <span id="pot-text">3</span> <small>[Q]</small></div>
+            <div class="bag-item">⚔️ <span id="kills-text">0</span></div>
+          </div>
+          <button id="mute-btn" class="icon-btn" title="Alternar Som">🔊</button>
+        </div>
+      </div>
+
+      <!-- Barra de Armas e Skills -->
+      <div id="hud-bottom">
+        <div class="slots-group">
+          <div class="slot active" data-wep="0" title="Espada Lendária [1]">
+            <span class="slot-key">1</span>
+            <span class="slot-icon">⚔️</span>
+            <span class="slot-name">ESPADA</span>
+          </div>
+          <div class="slot" data-wep="1" title="Arco Élfico [2]">
+            <span class="slot-key">2</span>
+            <span class="slot-icon">🏹</span>
+            <span class="slot-name">ARCO</span>
+          </div>
+          <div class="slot" data-wep="2" title="Cajado de Fogo [3]">
+            <span class="slot-key">3</span>
+            <span class="slot-icon">🔥</span>
+            <span class="slot-name">FOGO</span>
+          </div>
+        </div>
+
+        <div class="slots-group">
+          <div class="slot skill-slot" id="skill-spin-slot" title="Corte Giratório 360° [U]">
+            <span class="slot-key">U</span>
+            <span class="slot-icon">🌀</span>
+            <span class="slot-name">GIRO</span>
+            <div class="cd-overlay" id="cd-spin"></div>
+          </div>
+          <div class="slot skill-slot" id="skill-nova-slot" title="Explosão Arcana [O]">
+            <span class="slot-key">O</span>
+            <span class="slot-icon">✨</span>
+            <span class="slot-name">NOVA</span>
+            <div class="cd-overlay" id="cd-nova"></div>
+          </div>
+          <div class="slot skill-slot" id="skill-dash-slot" title="Dash / Esquiva [Shift]">
+            <span class="slot-key">SHF</span>
+            <span class="slot-icon">💨</span>
+            <span class="slot-name">DASH</span>
+            <div class="cd-overlay" id="cd-dash"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tela Inicial -->
+      <div id="overlay-start" class="overlay">
+        <div class="modal-card">
+          <div class="eyebrow">RPG 2D PIXEL ART • 16-BIT</div>
+          <h1>LENDA DO CRISTAL</h1>
+          <p class="subtitle">
+            Explore a floresta, corte arbustos, domine <strong>Espada</strong>, <strong>Arco</strong> e
+            <strong>Cajado de Fogo</strong>, libere habilidades e enfrente o <strong>Golem de Cristal</strong> nas ruínas ao norte.
+          </p>
+          <div class="controls-grid">
+            <div><kbd>WASD</kbd> / <kbd>Setas</kbd> Mover</div>
+            <div><kbd>Espaço</kbd> / <kbd>J</kbd> Atacar</div>
+            <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> / <kbd>Tab</kbd> Armas</div>
+            <div><kbd>U</kbd> Giro • <kbd>O</kbd> Nova • <kbd>Shift</kbd> Dash</div>
+            <div><kbd>Q</kbd> Poção • <kbd>E</kbd> Baú / Interagir</div>
+          </div>
+          <button id="start-btn" class="primary-btn">INICIAR AVENTURA</button>
+        </div>
+      </div>
+
+      <!-- Tela de Vitória / Derrota -->
+      <div id="overlay-end" class="overlay hidden">
+        <div class="modal-card">
+          <div id="end-eyebrow" class="eyebrow">JORNADA CONCLUÍDA</div>
+          <h2 id="end-title">VITÓRIA!</h2>
+          <p id="end-desc" class="subtitle"></p>
+          <div id="end-stats" class="end-stats"></div>
+          <button id="restart-btn" class="primary-btn">JOGAR NOVAMENTE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles Touch (Mobile / Telas Menores) -->
+    <div id="touch-controls">
+      <div id="dpad">
+        <button class="t-btn d-up" data-dir="up">▲</button>
+        <button class="t-btn d-left" data-dir="left">◀</button>
+        <button class="t-btn d-right" data-dir="right">▶</button>
+        <button class="t-btn d-down" data-dir="down">▼</button>
+      </div>
+      <div id="action-pad">
+        <button class="t-btn a-atk" id="t-atk">ATK</button>
+        <button class="t-btn a-skill" id="t-spin">GIRO</button>
+        <button class="t-btn a-skill" id="t-nova">NOVA</button>
+        <button class="t-btn a-dash" id="t-dash">DASH</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
